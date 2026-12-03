@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ElectroRed AI</title>
+<meta name="description" content="ElectroRed AI — Electronic Engineering AI Workspace. Your Intelligent Partner in Electronics.">
+<meta name="theme-color" content="#07111F">
+<link rel="icon" href="/favicon.ico?v=19" sizes="48x48">
+<link rel="icon" href="/favicon.svg?v=19" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=19">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="assets/filegen.js"></script>
+<link rel="stylesheet" href="assets/chat-extras.css">
+<script src="assets/sim.js"></script>
+<script src="assets/simui.js"></script>
+<script src="assets/brand.js"></script>
+<style>
+  .bubble.bot{text-align:start;}
+  .bubble.bot :is(h1,h2,h3){margin:14px 0 6px; font-size:16px;}
+  .bubble.bot p{margin:0 0 10px;}
+  .bubble.bot p:last-child{margin-bottom:0;}
+  .bubble.bot ul,.bubble.bot ol{margin:0 0 10px; padding-inline-start:22px;}
+  .bubble.bot li{margin-bottom:4px;}
+  .bubble.bot strong{color:var(--cyan);}
+  .bubble.bot code{font-family:'JetBrains Mono',monospace; font-size:13px;}
+  .bubble.bot pre{background:#07111F; border:1px solid #223650; border-radius:8px; padding:12px 14px; overflow-x:auto; margin:0 0 10px; direction:ltr; text-align:left;}
+  .bubble.bot pre code{background:none; color:#E6EDF7; padding:0;}
+  .bubble.bot .katex{font-size:1.02em; direction:ltr; unicode-bidi:isolate;}
+  .bubble.bot .katex-display{overflow-x:auto; overflow-y:hidden; max-width:100%; padding-bottom:4px; direction:ltr; unicode-bidi:isolate;}
+  .chat-inner{overflow-x:hidden;} /* safety net: nothing inside a bubble can stretch the whole page */
+  .bubble.bot hr{border:none; border-top:1px solid var(--line); margin:12px 0;}
+  .bubble.bot table{border-collapse:collapse; margin:10px 0; display:block; max-width:100%; overflow-x:auto; font-size:14px;}
+  .bubble.bot th, .bubble.bot td{border:1px solid var(--line); padding:6px 12px; text-align:start; white-space:nowrap; unicode-bidi:plaintext;} /* each cell takes the direction of its own content: "8 V" stays "8 V" inside an Arabic reply */
+  .bubble.bot th{background:color-mix(in srgb, var(--blue) 16%, transparent); font-weight:600;}
+  .bubble.bot tr:nth-child(even) td{background:color-mix(in srgb, var(--ink) 4%, transparent);}
+  body.loading .chat-app{visibility:hidden;}
+  .guest-row{display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:8px; cursor:pointer; color:var(--ink-soft); font-size:13.5px;}
+  .guest-row:hover{background:var(--bg); color:var(--ink);}
+  .locked-hint{font-size:11px; color:var(--ink-soft); text-align:center; margin-top:2px;}
+  .guest-banner{max-width:760px; margin:0 auto 12px; background:var(--surface); border:1px solid var(--red); border-radius:12px; padding:14px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;}
+  .guest-banner p{font-size:13.5px; color:var(--ink-soft);}
+  .guest-banner.hidden{display:none;}
+  textarea:disabled{opacity:.5;}
+  .icon-round:disabled{opacity:.35; cursor:not-allowed;}
+  .guest-countdown{display:flex; align-items:center; gap:6px; font-size:13px; color:var(--ink-soft); background:var(--surface); border:1px solid var(--line); padding:6px 12px; border-radius:20px;}
+  .guest-countdown b{color:var(--red); font-family:'JetBrains Mono',monospace;}
+  .footer-guest-actions{display:flex; flex-direction:column; gap:6px; flex-shrink:0;}
+  .footer-guest-actions .guest-row{padding:9px 12px;}
+  .msg-actions{display:flex; gap:4px; margin-top:-10px; margin-inline-start:4px;}
+  html[dir="rtl"] .msg-actions{align-self:flex-end;}
+  html[dir="ltr"] .msg-actions{align-self:flex-start;}
+  .action-btn{border:none; background:transparent; font-size:13px; padding:4px 7px; border-radius:6px; cursor:pointer; opacity:.6; line-height:1;}
+  .action-btn:hover{opacity:1; background:var(--surface);}
+  .action-btn.active{opacity:1; background:var(--surface);}
+  html[dir="rtl"] .msg-actions.user-actions{align-self:flex-start;}
+  html[dir="ltr"] .msg-actions.user-actions{align-self:flex-end;}
+  .bubble.user.editing{width:min(560px,92%); max-width:92%;}
+  .edit-area{width:100%; resize:vertical; background:transparent; color:inherit; border:1px solid color-mix(in srgb, currentColor 45%, transparent); border-radius:8px; padding:8px 10px; font:inherit; outline:none;}
+  .edit-bar{display:flex; gap:8px; justify-content:flex-end; margin-top:8px;}
+  .edit-bar button{border:none; border-radius:7px; padding:6px 14px; font:inherit; font-size:13px; cursor:pointer;}
+  .edit-save{background:var(--copper); color:#fff;}
+  .edit-cancel{background:color-mix(in srgb, currentColor 16%, transparent); color:inherit;}
+  .msg-actions{position:relative;}
+  .export-menu{position:absolute; top:100%; inset-inline-start:0; z-index:40; background:var(--surface); border:1px solid var(--line); border-radius:9px; box-shadow:var(--shadow); padding:5px; display:flex; flex-direction:column; min-width:170px; margin-top:4px;}
+  .export-menu button{text-align:start; background:none; border:none; padding:8px 10px; border-radius:6px; font:inherit; font-size:13.5px; cursor:pointer; color:var(--ink);}
+  .export-menu button:hover{background:var(--bg);}
+  .file-card{display:flex; align-items:center; justify-content:space-between; gap:12px; border:1px solid var(--line); background:color-mix(in srgb, var(--bg) 55%, var(--surface)); border-radius:12px; padding:12px 14px; margin:10px 0;}
+  .file-card.pending{justify-content:flex-start; color:var(--ink-soft); font-size:13.5px;}
+  .file-info{min-width:0;}
+  .file-name{font-weight:600; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; direction:ltr; text-align:start;}
+  .file-kind{font-size:12px; color:var(--ink-soft); margin-top:2px;}
+  .file-btn{border:none; background:var(--copper); color:#fff; border-radius:8px; padding:8px 14px; font:inherit; font-size:13px; cursor:pointer; flex-shrink:0;}
+  .file-btn:hover{background:var(--copper-deep);} .file-btn:disabled{opacity:.6; cursor:default;}
+  .bubble.bot pre{position:relative; padding-top:30px;}
+  .code-tools{position:absolute; top:4px; inset-inline-end:6px; display:flex; align-items:center; gap:2px; direction:ltr;}
+  .code-tools span{font:11px 'JetBrains Mono',monospace; color:#8D9490; margin-inline-end:6px; text-transform:uppercase; letter-spacing:.04em;}
+  .code-tools button{border:none; background:transparent; color:#cfd3d0; cursor:pointer; padding:3px 7px; border-radius:5px; font-size:13px;}
+  .code-tools button:hover{background:rgba(255,255,255,.14);}
+  .image-preview{max-width:760px; margin:0 auto 10px; display:flex; align-items:center; gap:10px; background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:8px 10px;}
+  .image-preview.hidden{display:none;}
+  .image-preview img{width:44px; height:44px; object-fit:cover; border-radius:6px;}
+  .image-preview button{margin-inline-start:auto; background:none; border:none; color:var(--ink-soft); cursor:pointer; font-size:16px;}
+  .bubble img.msg-img{max-width:100%; border-radius:8px; display:block; margin-bottom:8px;}
+  .file-chip{display:inline-flex; align-items:center; gap:6px; background:color-mix(in srgb, var(--ink) 8%, transparent); border:1px solid var(--line); border-radius:8px; padding:6px 10px; font-size:13px; margin-bottom:8px;}
+  /* ---- ElectroRed AI workspace ---- */
+  .topbar-brand{display:inline-flex; font-size:15px; text-decoration:none; margin-inline-end:auto; margin-inline-start:10px;}
+  /* the logo mark is always visible; the wordmark joins it only when the sidebar (which already shows it) is hidden */
+  @media (min-width:821px){ .chat-app:not(.sidebar-collapsed) .topbar-brand .er-wordblock{display:none;} }
+  .chat-topbar{justify-content:flex-start;}
+  .chat-topbar .guest-countdown{margin-inline-start:auto;}
+  .welcome{padding:34px 16px 10px;}
+  .welcome-brand{font-size:84px; display:flex; justify-content:center; margin-bottom:10px;}
+  .welcome-word{font-size:34px; display:block; line-height:1.1;}
+  .welcome-desc{font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--ink-soft); direction:ltr; margin:10px 0 22px;}
+  .welcome h2{font-size:22px; margin-bottom:6px;}
+  .welcome p{font-size:14.5px; max-width:520px; margin:0 auto;}
+  .ex-label{font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-soft); margin:26px 0 10px;}
+  .ex-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:10px; max-width:740px; margin:0 auto; text-align:start;}
+  .ex-chip{display:flex; align-items:flex-start; gap:12px; background:var(--surface); border:1px solid var(--line); border-radius:13px; padding:13px 14px; cursor:pointer; color:var(--ink); font-family:inherit; text-align:start; transition:border-color .15s, box-shadow .15s, transform .15s;}
+  .ex-chip:hover{border-color:var(--blue); box-shadow:0 0 0 3px color-mix(in srgb, var(--blue) 14%, transparent); transform:translateY(-1px);}
+  .ex-ic{flex-shrink:0; width:34px; height:34px; border-radius:9px; display:flex; align-items:center; justify-content:center; color:var(--cyan); background:color-mix(in srgb, var(--blue) 13%, transparent); border:1px solid color-mix(in srgb, var(--blue) 30%, transparent);}
+  .ex-ic svg{width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round;}
+  .ex-body{display:flex; flex-direction:column; gap:3px; min-width:0;}
+  .ex-t{font-weight:600; font-size:14px;}
+  .ex-p{font-size:12.5px; color:var(--ink-soft); line-height:1.5; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
+  .bubble.bot.error{border-color:color-mix(in srgb, var(--danger) 55%, var(--line)); background:color-mix(in srgb, var(--danger) 8%, var(--surface));}
+  .wait-hint{font-size:13px; color:var(--ink-soft); margin-inline-start:6px;}
+  .stopped-note{display:block; margin-top:8px; font-size:12px; color:var(--ink-soft);}
+  .kbd-btn{margin-inline-start:0;}
+  .chat-topbar .guest-countdown{margin-inline-start:0;}
+  @media (max-width:820px), (hover:none){ .kbd-btn{display:none;} }
+  .drop-overlay{position:fixed; inset:0; z-index:90; display:flex; align-items:center; justify-content:center; background:color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); pointer-events:none;}
+  .drop-card{border:2px dashed var(--cyan); border-radius:22px; padding:38px 46px; text-align:center; background:color-mix(in srgb, var(--surface) 92%, transparent); max-width:min(92vw,460px); box-shadow:0 0 0 6px color-mix(in srgb, var(--blue) 14%, transparent), var(--shadow);}
+  .drop-card svg{width:46px; height:46px; fill:none; stroke:var(--cyan); stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; margin-bottom:10px;}
+  .drop-card b{display:block; font-size:20px; margin-bottom:4px;} .drop-card span{font-size:13.5px; color:var(--ink-soft);}
+  .toast{position:fixed; inset-inline:0; bottom:calc(96px + env(safe-area-inset-bottom,0px)); margin-inline:auto; width:max-content; max-width:min(92vw,520px); z-index:95; background:var(--surface-2); color:var(--ink); border:1px solid var(--line-strong); border-radius:12px; padding:10px 16px; font-size:14px; box-shadow:var(--shadow); text-align:center;}
+  dialog.sc-dialog{border:1px solid var(--line-strong); border-radius:18px; background:var(--surface); color:var(--ink); padding:0; width:min(94vw,640px); max-height:88vh; box-shadow:0 30px 80px -20px rgba(0,0,0,.7); margin:auto;}
+  dialog.sc-dialog::backdrop{background:rgba(2,8,16,.66); backdrop-filter:blur(3px);}
+  .sc-head{display:flex; align-items:center; justify-content:space-between; padding:16px 20px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--surface);}
+  .sc-head h2{font-size:18px;}
+  .sc-body{padding:6px 20px 20px; overflow-y:auto; max-height:calc(88vh - 62px);}
+  .sc-group{font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--red); margin:18px 0 6px;}
+  .sc-row{display:flex; align-items:center; justify-content:space-between; gap:16px; padding:8px 0; border-bottom:1px solid color-mix(in srgb, var(--line) 60%, transparent); font-size:14.5px;}
+  .sc-keys{display:flex; gap:5px; align-items:center; flex-shrink:0; direction:ltr; flex-wrap:wrap; justify-content:flex-end;}
+  .sc-keys i{font-style:normal; color:var(--ink-soft); font-size:12px;}
+  kbd{font-family:'JetBrains Mono',monospace; font-size:12px; background:var(--bg-2); border:1px solid var(--line-strong); border-bottom-width:2px; border-radius:6px; padding:2px 7px; min-width:24px; text-align:center; color:var(--ink);}
+  .icon-round.send svg{width:19px; height:19px;}
+  .icon-round svg.ic{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;}
+  html[dir="rtl"] .icon-round.send:not(.stop) svg{transform:scaleX(-1);}
+</style>
+<link rel="stylesheet" href="assets/chat-polish.css">
+</head>
+<body class="loading chat-page">
+<div class="chat-app">
+  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="setSidebarOpen(false)"></div>
+  <aside class="sidebar" id="sidebar">
+    <a href="chat.html" class="sidebar-brand" data-er-logo="full" aria-label="ElectroRed AI"></a>
+    <div class="sidebar-top">
+      <button class="btn-primary new-chat" data-i="startChat" onclick="newChat()"></button>
+      <input class="search" data-i-ph="search" oninput="filterChats(this.value)">
+      <div class="section-label" data-i="recent" id="recentLabel"></div>
+    </div>
+    <div class="sidebar-scroll">
+      <div id="chatList"></div>
+      <div id="guestNotice" class="locked-hint" data-i="guestSaveHint" style="display:none; padding:0 4px;"></div>
+    </div>
+    <div class="sidebar-footer" id="footerLoggedIn" style="display:none;" onclick="location.href='settings.html'">
+      <div class="avatar" id="avatarLetter">?</div>
+      <div>
+        <div style="font-size:14px; font-weight:600;" id="userName">—</div>
+        <div style="font-size:12px; color:var(--ink-soft);" data-i="settings"></div>
+      </div>
+    </div>
+    <div class="footer-guest-actions" id="footerGuest" style="display:none;">
+      <div class="guest-row" onclick="doSignIn()">
+        <div class="avatar" style="background:var(--copper); width:28px; height:28px; font-size:13px;">⚡</div>
+        <span data-i="goLogin"></span>
+      </div>
+      <a href="index.html" class="guest-row" style="text-decoration:none;">
+        <span style="width:28px; text-align:center;">←</span>
+        <span data-i="guestBack"></span>
+      </a>
+    </div>
+  </aside>
+
+  <main class="chat-main">
+    <div class="chat-topbar">
+      <button class="icon-btn" id="sidebarToggle" data-i-aria="toggleSidebar" aria-label="Sidebar">☰</button>
+      <a href="chat.html" class="topbar-brand" data-er-logo="full" aria-label="ElectroRed AI"></a>
+      <button class="icon-btn kbd-btn" id="scBtn" type="button" data-i-title="scBtnTip" data-i-aria="scBtnTip" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></button>
+      <div class="guest-countdown" id="guestCountdown" style="display:none;">⏳ <b id="guestRemaining">15</b></div>
+    </div>
+    <div class="chat-scroll" id="chatScroll">
+      <div class="chat-inner" id="chatInner" aria-busy="false">
+        <div class="welcome" id="welcome"></div>
+      </div>
+    </div>
+    <div class="composer">
+      <div class="guest-banner hidden" id="guestBanner">
+        <p data-i="guestLimitMsg"></p>
+        <button class="btn-primary" style="padding:9px 18px; font-size:14px;" onclick="doSignIn()" data-i="goLogin"></button>
+      </div>
+      <div class="image-preview hidden" id="imagePreview">
+        <img id="previewImg" alt="" style="display:none;">
+        <span id="previewName" style="display:none; font-size:13.5px;"></span>
+        <button type="button" id="removeImage">✕</button>
+      </div>
+      <div class="composer-inner">
+        <div class="composer-actions">
+          <button class="icon-round" id="fileBtn" data-i-title="attachFile" data-i-aria="attachFile" title="Attach a file" aria-label="Attach a file" onclick="document.getElementById('fileInput').click()"><svg class="ic" viewBox="0 0 24 24"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg></button>
+          <input type="file" id="fileInput" accept="image/*,application/pdf,.pdf,text/*,.txt,.csv,.tsv,.md,.json,.xml,.yaml,.yml,.ini,.log,.tex,.m,.mdl,.py,.c,.h,.cpp,.cc,.hpp,.ino,.asm,.s,.v,.sv,.vhd,.vhdl,.cir,.sp,.net,.lib,.sub,.asc,.kicad_sch,.kicad_pcb,.js,.ts,.java,.html,.css,.docx,.xlsx,.pptx,.pdsprj,.pdsclip,.dsn,.opj,.msm,.pkt,.pka,.slx,.mlx,.dwg" style="display:none">
+          <button class="icon-round" id="micBtn" data-i-title="voiceInput" data-i-aria="voiceInput" title="Voice input" aria-label="Voice input"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+        </div>
+        <textarea id="msgInput" rows="1" data-i-ph="placeholder" data-i-aria="placeholder" aria-label="Message" oninput="autoGrow(this)"></textarea>
+        <button class="icon-round send" id="sendBtn" type="button" data-i-aria="sendMsg" aria-label="Send" title="Send (Enter)" onclick="onSendClick()"></button>
+      </div>
+      <div class="hint" id="disclaimer" data-i="disclaimer"></div>
+    </div>
+  </main>
+</div>
+
+<script src="assets/lang.js"></script>
+<script src="assets/projects-data.js"></script>
+<script src="assets/chat-extras.js"></script>
+<div class="drop-overlay" id="dropOverlay" hidden aria-hidden="true"><div class="drop-card"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><b data-i="dropTitle"></b><span data-i="dropSub"></span></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<dialog class="sc-dialog" id="shortcutsDialog" aria-labelledby="scTitle"><div class="sc-head"><h2 id="scTitle" data-i="scTitle"></h2><button class="icon-btn" id="scClose" type="button" data-i-aria="scClose" aria-label="Close">✕</button></div><div class="sc-body" id="scBody"></div></dialog>
+<script type="module">
+import { watchAuth, createChat, watchUserChats, watchMessages, addMessage, trackEvent, togglePinChat, renameChat, deleteChat, getIdToken, setMessageFeedback, deleteMessages } from './assets/firebase.js';
+
+const GUEST_LIMIT = 15;
+let currentUser = null;
+let currentChatId = null;
+let unsubChats = null;
+let unsubMessages = null;
+let isStreaming = false;     // true while a reply is being written into the page
+let activeCtrl = null;       // AbortController of the request in flight (for Stop)
+let stopRequested = false;   // true | 'discard' once the student pressed Stop (or left the chat)
+
+// ---- the real generation state drives the logo, the tab icon, the send/stop button and aria-busy ----
+const SEND_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const STOP_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>';
+function setGenerating(on){
+  if(window.ElectroRed) ElectroRed.setActivity(on);
+  const btn = document.getElementById('sendBtn');
+  if(btn){
+    const key = on ? 'stopGen' : 'sendMsg';
+    btn.classList.toggle('stop', on);
+    btn.innerHTML = on ? STOP_SVG : SEND_SVG;
+    btn.setAttribute('data-i-aria', key);
+    btn.setAttribute('aria-label', tr(key)); btn.title = tr(key) + (on ? ' (Esc)' : ' (Enter)');
+  }
+  const inner = document.getElementById('chatInner');
+  if(inner) inner.setAttribute('aria-busy', on ? 'true' : 'false');
+}
+function addStoppedNote(bubbleEl){
+  if(!bubbleEl || bubbleEl.querySelector('.stopped-note')) return;
+  const n = document.createElement('span'); n.className = 'stopped-note'; n.textContent = '⏹ ' + tr('genStopped');
+  bubbleEl.appendChild(n);
+}
+window.stopGeneration = function(discard){
+  if(!isStreaming) return;
+  stopRequested = discard === true ? 'discard' : (stopRequested || true);
+  if(activeCtrl) activeCtrl.abort();
+};
+window.onSendClick = function(){ if(isStreaming) window.stopGeneration(); else window.sendMessage(); };
+setGenerating(false);
+
+// The site name inside the app never leaves the app (and never looks like a logout): it just opens a fresh chat.
+document.querySelectorAll('.sidebar-brand, .topbar-brand').forEach(a => a.addEventListener('click', e => {
+  e.preventDefault();
+  if(isStreaming) return;               // an answer is being written: don't interrupt it
+  window.newChat();
+  document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarBackdrop')?.classList.remove('show');
+}));
+
+// ---- welcome screen: logo, descriptor and examples of what the assistant really supports ----
+const EX_ICONS = {
+  chip: '<path d="M8 6h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+  gate: '<path d="M5 5h6a7 7 0 0 1 0 14H5zM1 9h4M1 15h4M18 12h5"/>',
+  code: '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 6l-3 12"/>',
+  warn: '<path d="M12 3.5l9.5 16.5h-19zM12 10v4.5M12 17.2v.3"/>',
+  img: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/>',
+  doc: '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>'
+};
+const EX_LIST = [['exCircuit','exCircuitQ','chip'], ['exLogic','exLogicQ','gate'], ['exMatlab','exMatlabQ','code'], ['exProteus','exProteusQ','warn'], ['exDiagram','exDiagramQ','img'], ['exReport','exReportQ','doc']];
+function welcomeInner(){
+  return '<div class="welcome-brand" data-er-logo="compact" data-size="84"></div>' +
+    '<div class="er-wm welcome-word" data-er-logo="word"></div>' +
+    '<div class="welcome-desc" data-i="descriptor"></div>' +
+    '<h2 id="welcomeTitle" data-i="welcomeTitle"></h2><p id="welcomeSub" data-i="welcomeSub"></p>' +
+    '<div class="ex-label" data-i="tryAsking"></div><div class="ex-grid">' +
+    EX_LIST.map(([t, q, ic]) => '<button type="button" class="ex-chip" data-q="' + q + '"><span class="ex-ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + EX_ICONS[ic] + '</svg></span><span class="ex-body"><span class="ex-t" data-i="' + t + '"></span><span class="ex-p" data-i="' + q + '"></span></span></button>').join('') + '</div>';
+}
+function renderWelcome(){
+  const w = document.getElementById('welcome');
+  if(!w) return;
+  w.innerHTML = welcomeInner();
+  if(window.ElectroRed) ElectroRed.mount(w);
+  applyLang();
+}
+// An example only FILLS the input (the student can edit it, and nothing is sent or counted until they press send).
+document.getElementById('chatInner').addEventListener('click', e => {
+  const chip = e.target.closest('.ex-chip');
+  if(!chip) return;
+  const input = document.getElementById('msgInput');
+  if(input.disabled) return;
+  input.value = tr(chip.dataset.q); autoGrow(input); input.focus();
+});
+renderWelcome();
+let skippedSnapshot = null;  // newest Firestore snapshot that arrived mid-reply (drawn once the reply is done)
+let currentMsgs = [];        // latest saved messages of the open chat, WITH their Firestore ids
+let lastTurn = null;         // {text, attachment, chatId} of the last completed send — lets "regenerate" re-send the exact original file
+let historyForApi = []; // {role:'user'|'bot', text} — the conversation memory sent with each request (server trims it to its own budget)
+
+// Very long chats: keep the opening exchange (usually the original problem) + the newest messages.
+function capHistory(arr, max = 60){
+  arr = arr.map(m => (m && m.role === 'bot' && typeof m.text === 'string' && m.text.includes('~~~electrored-sim')) ? Object.assign({}, m, { text: simForMemory(m.text) }) : m);
+  return arr.length <= max ? arr : [...arr.slice(0, 2), ...arr.slice(-(max - 2))];
+}
+// What the AI should remember about a student message — including a copy of an attached
+// file's text, so follow-up questions about that file still work later in the chat.
+function memoryTextFor(text, att){
+  if(!att) return text;
+  const base = text ? text + '\n\n' : '';
+  if(att.kind === 'text') return base + `[Attached file: ${att.name}]\n` + (att.text || '').slice(0, 5000);
+  return base + `[The student attached ${att.kind === 'pdf' ? 'a PDF' : 'an image'}: ${att.name || ''}]`;
+}
+
+function getGuestChat(){ return JSON.parse(localStorage.getItem('guestChat') || '[]'); }
+function saveGuestChat(arr){ localStorage.setItem('guestChat', JSON.stringify(arr)); if(!currentUser && typeof updateDocTitle === 'function') updateDocTitle(); }
+// guestTotal persists across "New chat" — it's the lifetime guest limit, not tied to one conversation.
+function guestQuestionCount(){ return parseInt(localStorage.getItem('guestTotal') || '0', 10); }
+function incGuestTotal(){ localStorage.setItem('guestTotal', String(guestQuestionCount() + 1)); }
+
+window.doSignIn = function(){ location.href = 'login.html'; };
+
+function applyGuestUI(){
+  document.getElementById('footerLoggedIn').style.display = 'none';
+  document.getElementById('footerGuest').style.display = 'flex';
+  document.getElementById('recentLabel').style.display = 'none';
+  document.getElementById('chatList').style.display = 'none';
+  document.getElementById('guestNotice').style.display = 'block';
+  document.getElementById('fileBtn').disabled = true;
+  document.getElementById('micBtn').disabled = true;
+  const count = guestQuestionCount();
+  const atLimit = count >= GUEST_LIMIT;
+  document.getElementById('guestBanner').classList.toggle('hidden', !atLimit);
+  document.getElementById('msgInput').disabled = atLimit;
+  document.getElementById('guestCountdown').style.display = 'flex';
+  document.getElementById('guestRemaining').textContent = Math.max(0, GUEST_LIMIT - count);
+  updateDocTitle();
+}
+function applyAuthedUI(user){
+  document.getElementById('footerLoggedIn').style.display = 'flex';
+  document.getElementById('footerGuest').style.display = 'none';
+  document.getElementById('recentLabel').style.display = '';
+  document.getElementById('chatList').style.display = '';
+  document.getElementById('guestNotice').style.display = 'none';
+  document.getElementById('fileBtn').disabled = false;
+  document.getElementById('micBtn').disabled = false;
+  document.getElementById('guestBanner').classList.add('hidden');
+  document.getElementById('msgInput').disabled = false;
+  document.getElementById('guestCountdown').style.display = 'none';
+  document.getElementById('userName').textContent = user.displayName || user.email;
+  document.getElementById('avatarLetter').textContent = (user.displayName || user.email || '?').charAt(0).toUpperCase();
+}
+
+async function migrateGuestChatIfAny(uid){
+  const guest = getGuestChat();
+  if(!guest.length) return null;
+  const firstUserMsg = guest.find(m => m.role === 'user')?.text || '';
+  const newId = await createChat(uid, firstUserMsg);
+  for(const m of guest) await addMessage(newId, m.role, m.text);
+  saveGuestChat([]);
+  localStorage.removeItem('guestTotal');
+  return newId;
+}
+
+watchAuth(async user => {
+  currentUser = user;
+  document.body.classList.remove('loading');
+
+  if(user){
+    const migratedId = await migrateGuestChatIfAny(user.uid);
+    applyAuthedUI(user);
+    if(unsubChats) unsubChats();
+    unsubChats = watchUserChats(user.uid, chats=>{
+      renderChatList(chats);
+      if(migratedId && !currentChatId){
+        openChat(migratedId);
+      } else if(!currentChatId){
+        // Restore whatever chat was open before (e.g. before navigating to
+        // Settings to change language) instead of always landing on a blank one.
+        const lastId = localStorage.getItem('lastOpenChat');
+        if(lastId && chats.some(c => c.id === lastId)) openChat(lastId);
+      }
+    });
+  } else {
+    if(unsubChats) unsubChats();
+    applyGuestUI();
+    const guest = getGuestChat();
+    if(guest.length){
+      document.getElementById('chatInner').innerHTML = '';
+      guest.forEach((m, i) => {
+        const el = addBubble(m.role, m.text, false);
+        if(m.role === 'bot') addMessageActions(el, m.text, { isLast: i === guest.length - 1 });
+        else addUserActions(el, m.text, { guestIndex: i, canEdit: true });
+      });
+      historyForApi = guest.map(m => ({ role: m.role, text: m.text }));
+      document.getElementById('chatScroll').scrollTop = 999999;
+    }
+  }
+});
+
+window.autoGrow = function(el){ el.style.height='auto'; el.style.height=el.scrollHeight+'px'; };
+
+// ---- Voice input (Web Speech API — free, built into Chrome/Edge/Safari; no server involved) ----
+(function(){
+  const micBtn = document.getElementById('micBtn');
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SpeechRecognition){ micBtn.style.display = 'none'; return; } // unsupported browser — hide rather than show a dead button
+  const recog = new SpeechRecognition();
+  recog.interimResults = false;
+  recog.continuous = false;
+  let listening = false;
+
+  micBtn.addEventListener('click', ()=>{
+    if(micBtn.disabled) return;
+    if(listening){ recog.stop(); return; }
+    recog.lang = getLang() === 'ar' ? 'ar-SA' : 'en-US';
+    try { recog.start(); } catch(e){}
+  });
+  recog.addEventListener('start', ()=>{ listening = true; micBtn.classList.add('active'); micBtn.textContent = '⏹️'; });
+  recog.addEventListener('end', ()=>{ listening = false; micBtn.classList.remove('active'); micBtn.textContent = '🎤'; });
+  recog.addEventListener('result', (e)=>{
+    const transcript = e.results[0][0].transcript;
+    const input = document.getElementById('msgInput');
+    input.value = (input.value ? input.value + ' ' : '') + transcript;
+    autoGrow(input);
+  });
+  recog.addEventListener('error', ()=>{ listening = false; micBtn.classList.remove('active'); micBtn.textContent = '🎤'; });
+})();
+
+window.setSidebarOpen = function(open){
+  document.getElementById('sidebar').classList.toggle('open', open);
+  document.getElementById('sidebarBackdrop').classList.toggle('show', open);
+};
+
+document.getElementById('sidebarToggle').addEventListener('click', ()=>{
+  if(window.innerWidth <= 820){
+    setSidebarOpen(!document.getElementById('sidebar').classList.contains('open'));
+  } else {
+    document.querySelector('.chat-app').classList.toggle('sidebar-collapsed');
+  }
+});
+
+// Touch gestures (mobile only): swipe the open sidebar sideways to close it,
+// and swipe inward from the screen edge to open it — same as ChatGPT's app.
+(function(){
+  const sidebar = document.getElementById('sidebar');
+  let startX = null, lastX = null, draggingSidebar = false, edgeStartX = null;
+  const isRTL = ()=> document.documentElement.dir === 'rtl';
+
+  sidebar.addEventListener('touchstart', e=>{
+    if(window.innerWidth > 820) return;
+    draggingSidebar = true; startX = lastX = e.touches[0].clientX;
+    sidebar.style.transition = 'none';
+  }, {passive:true});
+  sidebar.addEventListener('touchmove', e=>{
+    if(!draggingSidebar) return;
+    lastX = e.touches[0].clientX;
+    let delta = lastX - startX;
+    delta = isRTL() ? Math.max(0, delta) : Math.min(0, delta); // only allow dragging toward "closed"
+    sidebar.style.transform = `translateX(${delta}px)`;
+  }, {passive:true});
+  sidebar.addEventListener('touchend', ()=>{
+    if(!draggingSidebar) return;
+    draggingSidebar = false;
+    sidebar.style.transition = '';
+    sidebar.style.transform = '';
+    const delta = lastX - startX;
+    if(isRTL() ? delta > 60 : delta < -60) setSidebarOpen(false);
+    startX = lastX = null;
+  });
+
+  document.addEventListener('touchstart', e=>{
+    if(window.innerWidth > 820 || sidebar.classList.contains('open')) { edgeStartX = null; return; }
+    const x = e.touches[0].clientX;
+    const fromEdge = isRTL() ? x > window.innerWidth - 24 : x < 24;
+    edgeStartX = fromEdge ? x : null;
+  }, {passive:true});
+  document.addEventListener('touchmove', e=>{
+    if(edgeStartX === null) return;
+    const delta = e.touches[0].clientX - edgeStartX;
+    if(Math.abs(delta) > 40){ setSidebarOpen(true); edgeStartX = null; }
+  }, {passive:true});
+})();
+
+window.newChat = function(){
+  if(isStreaming) window.stopGeneration(true);   // leaving the conversation: stop it cleanly, nothing leaks into the new chat
+  currentChatId = null;
+  localStorage.removeItem('lastOpenChat');
+  if(unsubMessages) unsubMessages();
+  if(!currentUser) saveGuestChat([]);
+  historyForApi = []; currentMsgs = []; lastTurn = null;
+  document.getElementById('chatInner').innerHTML = '<div class="welcome" id="welcome"></div>';
+  renderWelcome();
+  document.querySelectorAll('.chat-item').forEach(el=>el.classList.remove('active'));
+  if(!currentUser) applyGuestUI();
+  updateDocTitle();
+};
+
+// The browser tab shows the name of the open conversation (e.g. "What is a diode? · ElectroRed AI").
+function currentChatName(){
+  if(currentUser){ const c = lastChats.find(x => x.id === currentChatId); return c ? c.title : ''; }
+  const first = getGuestChat().find(m => m.role === 'user');
+  return first ? makeChatTitle(first.text) : '';
+}
+function updateDocTitle(){
+  const name = (currentChatName() || '').trim();
+  document.title = (name ? (name.length > 60 ? name.slice(0, 59) + '…' : name) : tr('startChat')) + ' · ElectroRed AI';
+}
+let lastChats = [];
+function renderChatList(chats){
+  lastChats = chats;
+  const sorted = [...chats].sort((a, b) => (b.pinned?1:0) - (a.pinned?1:0));
+  const list = document.getElementById('chatList');
+  list.innerHTML = sorted.map(c => `
+    <div class="chat-item ${c.id===currentChatId?'active':''}" data-id="${c.id}">
+      <span class="chat-item-title">${c.pinned ? '📌 ' : ''}${escapeHtml(c.title)}</span>
+      <button type="button" class="chat-item-menu-btn" data-id="${c.id}">⋮</button>
+    </div>`).join('') || '<div class="chat-item" style="opacity:.5">—</div>';
+
+  list.querySelectorAll('.chat-item-title').forEach(el=>{
+    el.addEventListener('click', ()=> openChat(el.closest('.chat-item').dataset.id));
+  });
+  list.querySelectorAll('.chat-item-menu-btn').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{ e.stopPropagation(); openChatMenu(btn.dataset.id, btn); });
+  });
+  updateDocTitle();
+}
+function escapeHtml(s){ const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+
+let openMenuEl = null;
+function closeChatMenu(){ if(openMenuEl){ openMenuEl.remove(); openMenuEl = null; } }
+document.addEventListener('click', closeChatMenu);
+
+function openChatMenu(chatId, anchorBtn){
+  closeChatMenu();
+  const chat = lastChats.find(c => c.id === chatId);
+  if(!chat) return;
+  const menu = document.createElement('div');
+  menu.className = 'chat-menu';
+  const pinLabel = chat.pinned ? (getLang()==='ar'?'إلغاء التثبيت':'Unpin') : (getLang()==='ar'?'تثبيت':'Pin');
+  menu.innerHTML = `
+    <button type="button" data-act="pin">📌 ${pinLabel}</button>
+    <button type="button" data-act="rename">✏️ ${getLang()==='ar'?'إعادة تسمية':'Rename'}</button>
+    <button type="button" data-act="delete" class="danger">🗑️ ${getLang()==='ar'?'حذف':'Delete'}</button>`;
+  anchorBtn.parentElement.appendChild(menu);
+  openMenuEl = menu;
+
+  menu.querySelector('[data-act="pin"]').addEventListener('click', async (e)=>{
+    e.stopPropagation(); closeChatMenu();
+    try { await togglePinChat(chatId, !chat.pinned); }
+    catch(err){ console.error('Pin failed:', err); alert(getLang()==='ar' ? 'تعذر تثبيت المحادثة.' : "Couldn't pin the chat."); }
+  });
+  menu.querySelector('[data-act="rename"]').addEventListener('click', (e)=>{
+    e.stopPropagation(); closeChatMenu();
+    const titleEl = anchorBtn.parentElement.querySelector('.chat-item-title');
+    const input = document.createElement('input');
+    input.className = 'chat-rename-input'; input.value = chat.title;
+    titleEl.replaceWith(input);
+    input.focus(); input.select();
+    const save = async ()=>{
+      const val = input.value.trim();
+      if(val && val !== chat.title){
+        try { await renameChat(chatId, val.slice(0, 60)); }
+        catch(err){ console.error('Rename failed:', err); alert(getLang()==='ar' ? 'تعذرت إعادة التسمية.' : "Couldn't rename the chat."); }
+      }
+    };
+    input.addEventListener('keydown', ev=>{ if(ev.key==='Enter') input.blur(); if(ev.key==='Escape'){ input.value = chat.title; input.blur(); } });
+    input.addEventListener('blur', save, { once:true });
+  });
+  menu.querySelector('[data-act="delete"]').addEventListener('click', async (e)=>{
+    e.stopPropagation(); closeChatMenu();
+    if(!confirm(getLang()==='ar' ? 'حذف هذه المحادثة؟' : 'Delete this chat?')) return;
+    try {
+      await deleteChat(chatId);
+      if(chatId === currentChatId) newChat();
+    } catch(err){
+      console.error('Delete chat failed:', err);
+      alert(getLang()==='ar' ? 'تعذر حذف المحادثة. حاول مرة ثانية.' : "Couldn't delete the chat. Please try again.");
+    }
+  });
+}
+window.filterChats = function(q){
+  document.querySelectorAll('.chat-item').forEach(el=>{
+    el.style.display = el.textContent.includes(q) ? '' : 'none';
+  });
+};
+
+function renderMessages(msgs){
+  const inner = document.getElementById('chatInner');
+  inner.innerHTML = '';
+  msgs.forEach((m, i) => {
+    const att = m.attachment || (m.image ? { kind:'image', dataUrl: m.image } : null);
+    const el = addBubble(m.role, m.text, false, att);
+    if(m.role === 'bot'){ if(m.stopped) addStoppedNote(el); addMessageActions(el, m.text, { id: m.id, feedback: m.feedback, isLast: i === msgs.length - 1 }); }
+    else addUserActions(el, m.text, { id: m.id, canEdit: !att });
+  });
+  document.getElementById('chatScroll').scrollTop = 999999;
+}
+// What the AI remembers of a saved chat. A user message that carried a file stores a "memory"
+// copy (typed text + the file's extracted text) so follow-up questions about the file still work.
+function historyFromMsgs(msgs){
+  return msgs.map(m => {
+    const marker = m.attachment ? ' [attachment: ' + (m.attachment.name || m.attachment.kind) + ']' : (m.image ? ' [image attached]' : '');
+    return { role: m.role, text: m.memory || ((m.text || '') + marker) };
+  });
+}
+function rebuildHistory(msgs){ historyForApi = capHistory(historyFromMsgs(msgs)); }
+
+// keepDom: used when a brand-new chat is created mid-send, so the bubbles already on screen aren't wiped.
+function openChat(chatId, keepDom = false){
+  if(!keepDom && isStreaming) window.stopGeneration(true);   // switching chats mid-reply: stop it, discard the partial
+  currentChatId = chatId;
+  localStorage.setItem('lastOpenChat', chatId);
+  renderChatList(lastChats);   // also refreshes the tab title
+  if(!keepDom) document.getElementById('chatInner').innerHTML = '';
+  if(unsubMessages) unsubMessages();
+  unsubMessages = watchMessages(chatId, msgs => {
+    currentMsgs = msgs;
+    rebuildHistory(msgs);
+    // Redrawing the chat while a reply is streaming would wipe the in-flight bubble, so hold the update.
+    if(isStreaming){ skippedSnapshot = msgs; return; }
+    renderMessages(msgs);
+  });
+}
+
+// Math must be shielded from the Markdown parser: marked treats "_" as emphasis
+// and eats backslashes before "{", "}", "\\" etc., which wrecks multi-line
+// $$...$$ equations before KaTeX ever sees them. So: pull every math span out
+// into a placeholder, run Markdown on the rest, then put the math back and
+// render it with KaTeX directly.
+function renderBotContent(el, text){
+  const math = [];
+  const stash = (tex, display) => { math.push({ tex, display }); return `@@MATH${math.length - 1}@@`; };
+  let src = text || '';
+  // File blocks the AI writes (~~~electrored-file … ~~~) are set aside first and shown as download cards.
+  const files = [];
+  src = src.replace(/(^|\n)~~~(?:electrored|dara)-file[^\n]*\n([\s\S]*?)\n~~~[ \t]*(?=\n|$)/g, (m, lead, body) => { files.push(window.ERFiles ? ERFiles.parseBlock(body) : null); return lead + '\n@@FILE' + (files.length - 1) + '@@\n'; });
+  src = src.replace(/(^|\n)~~~(?:electrored|dara)-file[\s\S]*$/, '$1\n@@FILEWAIT@@\n'); // a block still being written
+  // Interactive simulation blocks (~~~electrored-sim … ~~~): JSON that the simulator validates and draws.
+  const sims = [];
+  src = src.replace(/(^|\n)~~~electrored-sim[^\n]*\n([\s\S]*?)\n~~~[ \t]*(?=\n|$)/g, (m, lead, body) => { sims.push(body); return lead + '\n@@SIM' + (sims.length - 1) + '@@\n'; });
+  src = src.replace(/(^|\n)~~~electrored-sim[\s\S]*$/, '$1\n@@SIMWAIT@@\n');                // still being written
+  src = src.replace(/\$\$([\s\S]+?)\$\$/g, (_, m) => stash(m, true));            // $$ ... $$ (multi-line ok)
+  src = src.replace(/\\\[([\s\S]+?)\\\]/g, (_, m) => stash(m, true));            // \[ ... \]
+  src = src.replace(/\\\(([\s\S]+?)\\\)/g, (_, m) => stash(m, false));           // \( ... \)
+  src = src.replace(/\$([^\s$](?:[^\n$]*?[^\s$])?)\$/g, (_, m) => stash(m, false)); // $ ... $ (one line)
+
+  let html = window.marked ? marked.parse(src, { breaks: true }) : escapeHtml(src);
+  html = html.replace(/@@MATH(\d+)@@/g, (_, i) => {
+    const { tex, display } = math[+i];
+    if(!window.katex) return escapeHtml(tex);
+    try { return katex.renderToString(tex.trim(), { displayMode: display, throwOnError: false }); }
+    catch(e){ return escapeHtml(tex); }
+  });
+  html = html.replace(/<p>\s*(@@SIM(?:\d+|WAIT)@@)\s*<\/p>/g, '$1')
+             .replace(/@@SIM(\d+)@@/g, '<span class="sim-slot" data-i="$1"></span>')
+             .replace(/@@SIMWAIT@@/g, '<span class="sim-slot" data-wait="1"></span>');
+  html = html.replace(/<p>\s*(@@FILE(?:\d+|WAIT)@@)\s*<\/p>/g, '$1')
+             .replace(/@@FILE(\d+)@@/g, '<span class="file-slot" data-i="$1"></span>')
+             .replace(/@@FILEWAIT@@/g, '<span class="file-slot" data-wait="1"></span>');
+  el.innerHTML = html;
+  if(window.hljs) el.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block));
+  el.querySelectorAll('.file-slot').forEach(slot => slot.replaceWith(slot.dataset.wait ? makePendingCard() : makeFileCard(files[+slot.dataset.i])));
+  // The simulator widgets are kept per bubble, so re-rendering while the answer streams does not reset the sliders.
+  const simCache = el._simCache || (el._simCache = new Map());
+  el.querySelectorAll('.sim-slot').forEach(slot => {
+    if(slot.dataset.wait){ const c = document.createElement('div'); c.className = 'file-card pending'; c.textContent = L('⏳ جاري تجهيز المحاكاة…', '⏳ Preparing the simulation…'); slot.replaceWith(c); return; }
+    const raw = sims[+slot.dataset.i];
+    let card = simCache.get(raw);
+    if(!card){
+      card = document.createElement('div');
+      try { window.ERSimUI ? ERSimUI.mount(card, ERSimUI.parseBlock(raw), simState(raw)) : (card.textContent = '⚠️'); trackEvent('simulation_shown', { source: 'block' }); }
+      catch(err){ console.error('Simulation failed:', err); card.textContent = '⚠️ ' + L('تعذّر عرض المحاكاة.', 'The simulation could not be displayed.'); }
+      simCache.set(raw, card);
+    }
+    slot.replaceWith(card);
+  });
+  enhanceCodeBlocks(el);
+}
+
+// ---- Files the AI creates ----
+const FILE_ICON = { docx: '📝', pdf: '📕', xlsx: '📊', pptx: '📽️', csv: '🧾', code: '💻' };
+function fileKindLabel(type){
+  return ({ docx: L('مستند Word', 'Word document'), pdf: L('مستند PDF', 'PDF document'), xlsx: L('جدول Excel', 'Excel spreadsheet'), pptx: L('عرض PowerPoint', 'PowerPoint presentation'), csv: L('ملف CSV', 'CSV file'), code: L('ملف نصي / كود', 'Text / code file') })[type] || '';
+}
+function makePendingCard(){
+  const c = document.createElement('div'); c.className = 'file-card pending';
+  c.textContent = L('⏳ جاري تجهيز الملف…', '⏳ Preparing the file…');
+  return c;
+}
+function makeFileCard(spec){
+  const card = document.createElement('div'); card.className = 'file-card';
+  if(!spec){ card.textContent = '⚠️'; return card; }
+  const info = document.createElement('div'); info.className = 'file-info';
+  const name = document.createElement('div'); name.className = 'file-name'; name.textContent = (FILE_ICON[spec.type] || '📄') + ' ' + spec.name;
+  const kind = document.createElement('div'); kind.className = 'file-kind'; kind.textContent = fileKindLabel(spec.type);
+  info.append(name, kind);
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'file-btn';
+  const label = spec.type === 'pdf' ? L('طباعة / حفظ PDF', 'Print / Save as PDF') : L('⬇️ تحميل', '⬇️ Download');
+  btn.textContent = label;
+  btn.addEventListener('click', async () => {
+    btn.disabled = true; btn.textContent = L('⏳ جاري التجهيز…', '⏳ Preparing…');
+    try { await ERFiles.download(spec); trackEvent('file_generated', { type: spec.type, source: 'block' }); }
+    catch(err){ console.error('File creation failed:', err); alert(L('تعذر إنشاء الملف. حاول مرة ثانية.', "Couldn't create the file. Please try again.")); }
+    finally { btn.disabled = false; btn.textContent = label; }
+  });
+  card.append(info, btn);
+  return card;
+}
+// Every code block gets copy + download buttons (the file extension follows the language).
+function enhanceCodeBlocks(root){
+  if(!window.ERFiles) return;
+  root.querySelectorAll('pre').forEach(pre => {
+    const code = pre.querySelector('code');
+    if(!code || pre.querySelector('.code-tools')) return;
+    const lang = ((code.className.match(/language-([\w+#-]+)/) || [])[1] || '').toLowerCase();
+    const tools = document.createElement('div'); tools.className = 'code-tools';
+    const label = document.createElement('span'); label.textContent = lang || 'code';
+    const mkBtn = (txt, title) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = ERI(txt) + '<span>' + title + '</span>'; b.title = title; b.setAttribute('aria-label', title); return b; };
+    const copy = mkBtn('copy', L('نسخ', 'Copy')), dl = mkBtn('download', L('تحميل', 'Download'));
+    copy.addEventListener('click', () => copyText(code.textContent, copy));
+    dl.addEventListener('click', () => {
+      ERFiles.save(new Blob([code.textContent + '\n'], { type: 'text/plain;charset=utf-8' }), 'code.' + ERFiles.extForLang(lang));
+      trackEvent('file_generated', { type: 'code', source: 'codeblock' });
+    });
+    tools.append(label, copy, dl); pre.appendChild(tools);
+  });
+}
+const stripFileBlocks = t => String(t || '').replace(/(^|\n)~~~(?:electrored|dara)-file[\s\S]*?(\n~~~|$)/g, '$1').replace(/(^|\n)~~~electrored-sim[\s\S]*?(\n~~~|$)/g, '$1').trim();
+// What the AI is told it said before: the JSON block becomes a short marker (saves tokens, avoids stale numbers).
+const simStates = new Map();   // slider values per simulation block, so they survive re-renders of the message list
+const simState = raw => { if(!simStates.has(raw)){ if(simStates.size > 60) simStates.delete(simStates.keys().next().value); simStates.set(raw, {}); } return simStates.get(raw); };
+const simForMemory = t => String(t || '').replace(/(^|\n)~~~electrored-sim[^\n]*\n([\s\S]*?)(\n~~~|$)/g, (m, lead, body) => { const n = (body.match(/"template"\s*:\s*"([a-z_]+)"/) || [])[1]; return lead + '[interactive simulation shown: ' + (n || 'circuit') + ']'; });
+
+// ⬇️ under a reply: export the whole answer as a document.
+let openExportEl = null;
+function closeExportMenu(){ if(openExportEl){ openExportEl.remove(); openExportEl = null; } }
+document.addEventListener('click', closeExportMenu);
+function openExportMenu(anchorBtn, replyText){
+  closeExportMenu();
+  const text = stripFileBlocks(replyText);
+  if(!text || !window.ERFiles) return;
+  const items = [['docx', 'Word (.docx)'], ['pdf', 'PDF'], ['md', 'Markdown (.md)']];
+  if(ERFiles.hasTable(text)) items.splice(2, 0, ['xlsx', 'Excel (.xlsx)']);
+  const menu = document.createElement('div'); menu.className = 'export-menu';
+  items.forEach(([type, label]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.type = type; b.textContent = label;
+    b.addEventListener('click', async e => {
+      e.stopPropagation(); closeExportMenu();
+      try { await ERFiles.exportReply(type, text); trackEvent('file_generated', { type, source: 'export' }); }
+      catch(err){ console.error('Export failed:', err); alert(L('تعذر التصدير. حاول مرة ثانية.', "Couldn't export. Please try again.")); }
+    });
+    menu.appendChild(b);
+  });
+  anchorBtn.parentElement.appendChild(menu); openExportEl = menu;
+}
+
+const L = (ar, en) => getLang() === 'ar' ? ar : en;
+
+// Lucide-style line icons (24x24, stroke) used instead of emoji in the chat UI.
+const ER_ICON_PATHS = {
+  copy:'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+  up:'<path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/>',
+  down:'<path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/>',
+  regen:'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+  edit:'<path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5Z"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+  image:'<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>',
+  loader:'<path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/>',
+  share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/>'
+};
+const ERI = n => '<svg class="er-ic" viewBox="0 0 24 24" aria-hidden="true">' + (ER_ICON_PATHS[n] || '') + '</svg>';
+window.ERI = ERI;
+const setIconText = (el, icon, text) => { el.textContent = ''; el.insertAdjacentHTML('afterbegin', ERI(icon)); el.append(document.createTextNode(text)); };
+function copyText(text, btn){
+  if(navigator.clipboard) navigator.clipboard.writeText(text);
+  const old = btn.innerHTML; btn.innerHTML = ERI('check'); btn.classList.add('copied');
+  setTimeout(() => { btn.innerHTML = old; btn.classList.remove('copied'); }, 1200);
+}
+
+// Under every AI reply: copy, 👍, 👎 — and 🔄 on the newest reply only.
+// meta: { id (Firestore message id), feedback ('up'|'down'), isLast }
+function addMessageActions(bubbleEl, text, meta = {}){
+  const row = document.createElement('div');
+  row.className = 'msg-actions';
+  const fb = meta.feedback;
+  row.innerHTML =
+    '<button class="action-btn" data-action="copy" title="' + L('نسخ', 'Copy') + '" aria-label="' + L('نسخ', 'Copy') + '">' + ERI('copy') + '</button>' +
+    '<button class="action-btn" data-action="export" title="' + L('تصدير الرد كملف', 'Export this reply as a file') + '" aria-label="' + L('تصدير', 'Export') + '">' + ERI('download') + '</button>' +
+    '<button class="action-btn' + (fb === 'up' ? ' active' : '') + '" data-action="up" title="' + L('رد جيد', 'Good response') + '" aria-label="' + L('رد جيد', 'Good response') + '">' + ERI('up') + '</button>' +
+    '<button class="action-btn' + (fb === 'down' ? ' active' : '') + '" data-action="down" title="' + L('رد سيئ', 'Bad response') + '" aria-label="' + L('رد سيئ', 'Bad response') + '">' + ERI('down') + '</button>' +
+    (meta.isLast ? '<button class="action-btn regen-btn" data-action="regen" title="' + L('إعادة توليد', 'Regenerate') + '" aria-label="' + L('إعادة توليد', 'Regenerate') + '">' + ERI('regen') + '</button>' : '');
+  row.querySelector('[data-action="copy"]').addEventListener('click', e => copyText(text, e.currentTarget));
+  row.querySelector('[data-action="export"]').addEventListener('click', e => { e.stopPropagation(); openExportMenu(e.currentTarget, text); });
+  ['up', 'down'].forEach(kind => row.querySelector('[data-action="' + kind + '"]').addEventListener('click', e => onFeedback(e.currentTarget, row, kind, meta.id)));
+  const regen = row.querySelector('[data-action="regen"]');
+  if(regen) regen.addEventListener('click', () => regenerateLast());
+  bubbleEl.insertAdjacentElement('afterend', row);
+  return row;
+}
+
+// 👍/👎: toggles, is counted in Analytics, and (for saved chats) is stored on the message itself.
+function onFeedback(btn, row, kind, messageId){
+  const other = row.querySelector('[data-action="' + (kind === 'up' ? 'down' : 'up') + '"]');
+  const turnedOn = !btn.classList.contains('active');
+  other.classList.remove('active');
+  btn.classList.toggle('active', turnedOn);
+  const rating = turnedOn ? kind : null;
+  trackEvent('message_feedback', { rating: rating || 'cleared' });
+  if(currentUser && currentChatId && messageId){
+    setMessageFeedback(currentChatId, messageId, rating).catch(err => console.error('Saving the rating failed:', err));
+  }
+}
+
+// Under the student's own messages: copy, and ✏️ edit (text-only messages).
+// meta: { id | guestIndex, canEdit }
+function addUserActions(bubbleEl, text, meta = {}){
+  if(!text) return null;
+  const row = document.createElement('div');
+  row.className = 'msg-actions user-actions';
+  row.innerHTML =
+    '<button class="action-btn" data-action="copy" title="' + L('نسخ', 'Copy') + '" aria-label="' + L('نسخ', 'Copy') + '">' + ERI('copy') + '</button>' +
+    (meta.canEdit ? '<button class="action-btn" data-action="edit" title="' + L('تعديل', 'Edit') + '" aria-label="' + L('تعديل', 'Edit') + '">' + ERI('edit') + '</button>' : '');
+  row.querySelector('[data-action="copy"]').addEventListener('click', e => copyText(text, e.currentTarget));
+  const edit = row.querySelector('[data-action="edit"]');
+  if(edit) edit.addEventListener('click', () => startEdit(bubbleEl, row, text, meta));
+  bubbleEl.insertAdjacentElement('afterend', row);
+  return row;
+}
+
+// ---- Edit my message: inline editor, then (after confirmation) everything from that
+// message onward is replaced by a fresh turn built on the edited text. ----
+function startEdit(bubbleEl, row, original, meta){
+  if(isStreaming) return;
+  row.style.display = 'none';
+  bubbleEl.classList.add('editing');
+  bubbleEl.innerHTML = '';
+  const ta = document.createElement('textarea');
+  ta.className = 'edit-area'; ta.value = original;
+  ta.rows = Math.min(8, Math.max(2, original.split('\n').length));
+  const bar = document.createElement('div'); bar.className = 'edit-bar';
+  const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'edit-cancel'; cancel.textContent = L('إلغاء', 'Cancel');
+  const save = document.createElement('button'); save.type = 'button'; save.className = 'edit-save'; save.textContent = L('حفظ وإرسال', 'Save & send');
+  bar.append(cancel, save);
+  bubbleEl.append(ta, bar);
+  ta.focus();
+  ta.addEventListener('keydown', ev => {
+    if(ev.isComposing || ev.keyCode === 229) return;
+    if(ev.key === 'Enter' && !ev.shiftKey){ ev.preventDefault(); save.click(); }
+    else if(ev.key === 'Escape'){ ev.preventDefault(); ev.stopPropagation(); cancel.click(); }
+  });
+
+  const restore = () => {
+    bubbleEl.classList.remove('editing'); bubbleEl.innerHTML = '';
+    const t = document.createElement('div'); t.textContent = original; bubbleEl.appendChild(t);
+    row.style.display = '';
+  };
+  cancel.addEventListener('click', restore);
+  save.addEventListener('click', () => {
+    const newText = ta.value.trim();
+    if(!newText || newText === original){ restore(); return; }
+    if(newText.length > MAX_MESSAGE_CHARS){
+      alert(L('الرسالة طويلة جداً (الحد ' + MAX_MESSAGE_CHARS + ' حرف).', 'The message is too long (limit ' + MAX_MESSAGE_CHARS + ' characters).'));
+      return;
+    }
+    commitEdit(bubbleEl, newText, meta, restore);
+  });
+}
+
+async function commitEdit(bubbleEl, newText, meta, restore){
+  if(isStreaming) return;
+  if(!confirm(L('تعديل هذه الرسالة يحذف كل ما بعدها ويعيد توليد الرد. متابعة؟', 'Editing this message deletes everything after it and regenerates the reply. Continue?'))) return;
+  let before;
+  if(currentUser){
+    const idx = currentMsgs.findIndex(m => m.id === meta.id);
+    if(idx < 0){ restore(); return; }
+    before = currentMsgs.slice(0, idx);
+    try { await deleteMessages(currentChatId, currentMsgs.slice(idx).map(m => m.id)); }
+    catch(err){
+      console.error('Edit failed while deleting the old messages:', err);
+      alert(L('تعذر التعديل. حاول مرة ثانية.', "Couldn't edit the message. Please try again."));
+      restore(); return;
+    }
+  } else {
+    const g = getGuestChat();
+    if(meta.guestIndex === undefined || meta.guestIndex >= g.length){ restore(); return; }
+    before = g.slice(0, meta.guestIndex);
+    saveGuestChat(before);
+  }
+  trackEvent('message_edited');
+  await runTurn({
+    text: newText, attachment: null,
+    history: capHistory(historyFromMsgs(before)),
+    showUser: true,
+    // remove the edited bubble and everything after it from the screen
+    onAccepted: () => { let n = bubbleEl; while(n){ const next = n.nextElementSibling; n.remove(); n = next; } }
+  });
+}
+
+// ---- Regenerate: ask again for the newest reply. The old reply is kept (hidden) until the
+// new one has arrived, so a failed attempt never costs the student a good answer. ----
+async function regenerateLast(){
+  if(isStreaming) return;
+  let userMsg, botMsg, history;
+  if(currentUser){
+    const n = currentMsgs.length;
+    if(n < 2 || currentMsgs[n - 1].role !== 'bot' || currentMsgs[n - 2].role !== 'user') return;
+    userMsg = currentMsgs[n - 2]; botMsg = currentMsgs[n - 1];
+    history = capHistory(historyFromMsgs(currentMsgs.slice(0, n - 2)));
+  } else {
+    const g = getGuestChat(); const n = g.length;
+    if(n < 2 || g[n - 1].role !== 'bot' || g[n - 2].role !== 'user') return;
+    if(guestQuestionCount() >= GUEST_LIMIT) return; // for guests a regeneration counts as a question
+    userMsg = g[n - 2]; botMsg = g[n - 1];
+    history = capHistory(historyFromMsgs(g.slice(0, n - 2)));
+  }
+
+  // Rebuild what was originally sent.
+  let text = userMsg.text || '', attachment = null;
+  const att = userMsg.attachment;
+  if(lastTurn && lastTurn.chatId === currentChatId && lastTurn.text === text && lastTurn.attachment){
+    attachment = lastTurn.attachment;                       // still in memory from this session: the exact original
+  } else if(att && att.kind === 'image' && att.dataUrl){
+    attachment = { kind: 'image', dataUrl: att.dataUrl, data: att.dataUrl.split(',')[1], mimeType: 'image/jpeg', name: att.name };
+  } else if(att && att.kind === 'text'){
+    text = userMsg.memory || text;                          // the saved copy already contains the file's text
+  } else if(att){
+    alert(L('لا يمكن إعادة التوليد لهذا الملف بعد إعادة تحميل الصفحة. أرفقه من جديد وأرسله.', "This file can't be re-sent after a page reload. Attach it again and resend."));
+    return;
+  }
+
+  const botBubble = [...document.querySelectorAll('#chatInner .bubble.bot')].pop();
+  const next = botBubble && botBubble.nextElementSibling;
+  const botRow = next && next.classList.contains('msg-actions') ? next : null;
+  await runTurn({ text, attachment, history, showUser: false, oldBot: { els: [botBubble, botRow].filter(Boolean), id: botMsg.id } });
+}
+
+function addBubble(role, text, scroll = true, attachment = null){
+  const inner = document.getElementById('chatInner');
+  const welcome = document.getElementById('welcome');
+  if(welcome) welcome.remove();
+  const b = document.createElement('div');
+  b.className = 'bubble ' + role;
+  if(role === 'bot'){
+    renderBotContent(b, text);
+  } else {
+    if(attachment){
+      if(attachment.kind === 'image' && attachment.dataUrl){
+        const img = document.createElement('img'); img.src = attachment.dataUrl; img.className = 'msg-img'; b.appendChild(img);
+      } else {
+        const chip = document.createElement('div'); chip.className = 'file-chip';
+        setIconText(chip, attachment.kind === 'image' ? 'image' : 'file', attachment.name || '');
+        b.appendChild(chip);
+      }
+    }
+    if(text){ const t = document.createElement('div'); t.textContent = text; b.appendChild(t); }
+  }
+  inner.appendChild(b);
+  if(scroll) document.getElementById('chatScroll').scrollTop = 999999;
+  return b;
+}
+
+// ---- File upload (logged-in users only; the composer button is disabled for guests) ----
+// pendingAttachment: { kind:'image'|'pdf'|'text', dataUrl?, data?(base64), mimeType?, text?, name }
+let pendingAttachment = null;
+
+function showAttachmentPreview(){
+  const img = document.getElementById('previewImg');
+  const nameEl = document.getElementById('previewName');
+  document.getElementById('imagePreview').classList.remove('hidden');
+  if(pendingAttachment.kind === 'image'){
+    img.style.display = ''; img.src = pendingAttachment.dataUrl;
+    nameEl.style.display = 'none';
+  } else {
+    img.style.display = 'none';
+    nameEl.style.display = '';
+    const imgNote = pendingAttachment.images?.length ? ` (+${pendingAttachment.images.length} 🖼️)` : '';
+    setIconText(nameEl, 'file', pendingAttachment.name + imgNote);
+  }
+}
+
+// ---- Office formats: extracted to plain text in the browser, then handled
+// exactly like a .txt upload (kind:'text') — no backend changes needed. ----
+// ---- Image helpers (used by direct uploads AND by pictures pulled out of DOCX/PPTX) ----
+// Text-based engineering files are read as plain text (source code, netlists, schematic text formats...).
+const TEXT_FILE_RE = /\.(txt|csv|tsv|md|json|xml|ya?ml|ini|log|tex|m|mdl|py|c|h|cpp|cc|hpp|ino|asm|s|v|sv|vhd|vhdl|cir|sp|net|lib|sub|asc|kicad_sch|kicad_pcb|js|ts|java|html|css)$/i;
+// Closed project formats can't be read from the browser — say so clearly instead of failing silently.
+const CLOSED_FORMAT_RE = /\.(pdsprj|pdsclip|dsn|opj|ms\d+|msm|pkt|pka|slx|mlx|dwg)$/i;
+const MAX_UPLOAD_BYTES = 2.5 * 1024 * 1024; // Phase 1: client-side check for every file type (server enforcement = Phase 2)
+const MAX_PDF_BYTES = 2.5 * 1024 * 1024; // Vercel rejects request bodies over ~4.5 MB and base64 adds a third
+const readAsDataURL = file => new Promise((resolve, reject) => {
+  const r = new FileReader();
+  r.onload = () => resolve(r.result);
+  r.onerror = () => reject(r.error || new Error('read failed'));
+  r.readAsDataURL(file);
+});
+const loadImage = src => new Promise((resolve, reject) => {
+  const i = new Image();
+  i.onload = () => resolve(i);
+  i.onerror = () => reject(new Error('image decode failed'));
+  i.src = src;
+});
+// Shrinks to <=1024px and re-encodes as JPEG so requests stay small. Transparent PNGs (very common
+// for circuit diagrams) are flattened onto WHITE first — otherwise JPEG turns transparency black
+// and the drawing becomes invisible to the AI.
+async function compressToJpeg(src, maxDim = 1024, quality = 0.7){
+  const img = await loadImage(src);
+  let { width, height } = img;
+  if(width > maxDim || height > maxDim){
+    const s = maxDim / Math.max(width, height);
+    width = Math.round(width * s); height = Math.round(height * s);
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = width; canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, width, height);
+  ctx.drawImage(img, 0, 0, width, height);
+  return canvas.toDataURL('image/jpeg', quality);
+}
+
+async function parseDocx(file){
+  const arrayBuffer = await file.arrayBuffer();
+  const result = await mammoth.extractRawText({ arrayBuffer });
+  return result.value;
+}
+async function parseXlsx(file){
+  const arrayBuffer = await file.arrayBuffer();
+  const wb = XLSX.read(arrayBuffer, { type: 'array' });
+  return wb.SheetNames.map(name => `--- ${name} ---\n` + XLSX.utils.sheet_to_csv(wb.Sheets[name])).join('\n\n');
+}
+// Pulls embedded raster images (photos/screenshots pasted into the file) out of
+// a DOCX/PPTX — both are just ZIP archives, so we can reuse JSZip for this too.
+// Native vector charts/SmartArt aren't plain image files, so those are missed —
+// a known, accepted limitation.
+async function extractZipImages(file, mediaPrefix, maxImages = 8){
+  const zip = await JSZip.loadAsync(await file.arrayBuffer());
+  const names = Object.keys(zip.files)
+    .filter(n => n.startsWith(mediaPrefix) && /\.(png|jpe?g|gif|bmp)$/i.test(n))
+    .slice(0, 30); // don't decode hundreds of files
+  const images = [];
+  let totalChars = 0;
+  for(const name of names){
+    if(images.length >= maxImages || totalChars > 2500000) break; // keep the request well under Vercel's 4.5 MB
+    try {
+      const ext = name.split('.').pop().toLowerCase();
+      const mime = ext === 'jpg' ? 'image/jpeg' : 'image/' + ext;
+      const raw = 'data:' + mime + ';base64,' + await zip.files[name].async('base64');
+      const probe = await loadImage(raw);
+      if(probe.width < 100 || probe.height < 100) continue; // skip icons, bullets, decorations
+      const dataUrl = await compressToJpeg(raw);
+      totalChars += dataUrl.length;
+      images.push({ data: dataUrl.split(',')[1], mimeType: 'image/jpeg' });
+    } catch(e){ /* undecodable image — skip it */ }
+  }
+  return images;
+}
+
+async function parsePptx(file){
+  const arrayBuffer = await file.arrayBuffer();
+  const zip = await JSZip.loadAsync(arrayBuffer);
+  const slideFiles = Object.keys(zip.files)
+    .filter(n => /^ppt\/slides\/slide\d+\.xml$/.test(n))
+    .sort((a, b) => parseInt(a.match(/slide(\d+)/)[1]) - parseInt(b.match(/slide(\d+)/)[1]));
+  const slides = [];
+  for(const name of slideFiles){
+    const xml = await zip.files[name].async('text');
+    const texts = [...xml.matchAll(/<a:t>(.*?)<\/a:t>/g)].map(m => m[1]);
+    slides.push(`--- Slide ${name.match(/slide(\d+)/)[1]} ---\n${texts.join(' ')}`);
+  }
+  return slides.join('\n\n');
+}
+
+document.getElementById('fileInput').addEventListener('change', async (e)=>{
+  const file = e.target.files[0];
+  e.target.value = '';
+  if(file) await attachFile(file);
+});
+
+// One entry point for every way of adding a file: the picker, drag & drop and paste.
+async function attachFile(file){
+  if(!file) return;
+  if(document.getElementById('fileBtn').disabled){ toast(tr('guestNoFiles')); return; }
+  if(CLOSED_FORMAT_RE.test(file.name)){
+    alert(getLang()==='ar'
+      ? 'هذه صيغة مشروع مغلقة (Proteus / Multisim / Packet Tracer / Simulink…) ولا أقدر أقراها مباشرة.\nصدّرها كـ PDF أو صورة، أو كملف نصي (netlist بصيغة .cir أو كود .m) ثم ارفعها.'
+      : "This is a closed project format (Proteus / Multisim / Packet Tracer / Simulink…) that can't be read directly.\nExport it as a PDF or an image, or as a text file (a .cir netlist or .m code), then attach that.");
+    return;
+  }
+  if(file.size > MAX_UPLOAD_BYTES){ if(window.erUploadError) window.erUploadError(file, MAX_UPLOAD_BYTES); else alert((getLang()==='ar' ? 'الملف كبير (الحد 2.5 ميجا).' : 'File too large (2.5 MB max).')); return; }
+  const isImage = file.type.startsWith('image/');
+  const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+  const isText = file.type.startsWith('text/') || TEXT_FILE_RE.test(file.name);
+  const isDocx = /\.docx$/i.test(file.name);
+  const isXlsx = /\.xlsx$/i.test(file.name);
+  const isPptx = /\.pptx$/i.test(file.name);
+
+  if(isDocx || isXlsx || isPptx){
+    if(file.size > 8 * 1024 * 1024){ alert(getLang()==='ar' ? 'حجم الملف كبير (حد 8 ميجا).' : 'File too large (8MB max).'); return; }
+    document.getElementById('imagePreview').classList.remove('hidden');
+    document.getElementById('previewImg').style.display = 'none';
+    const nameEl = document.getElementById('previewName');
+    nameEl.style.display = ''; setIconText(nameEl, 'loader', (getLang()==='ar' ? 'جاري قراءة ' : 'Reading ') + file.name);
+    try {
+      const text = isDocx ? await parseDocx(file) : isXlsx ? await parseXlsx(file) : await parsePptx(file);
+      const images = isDocx ? await extractZipImages(file, 'word/media/')
+                   : isPptx ? await extractZipImages(file, 'ppt/media/')
+                   : [];
+      pendingAttachment = { kind: 'text', text: text.slice(0, 20000), name: file.name, images: images.length ? images : undefined };
+      showAttachmentPreview();
+    } catch(err){
+      document.getElementById('imagePreview').classList.add('hidden');
+      alert((getLang()==='ar' ? 'تعذرت قراءة الملف: ' : "Couldn't read the file: ") + err.message);
+    }
+    return;
+  }
+
+  if(isImage){
+    try {
+      const dataUrl = await compressToJpeg(await readAsDataURL(file));
+      pendingAttachment = { kind: 'image', dataUrl, data: dataUrl.split(',')[1], mimeType: 'image/jpeg', name: file.name };
+      showAttachmentPreview();
+    } catch(err){
+      alert(getLang()==='ar' ? 'تعذرت قراءة الصورة (جرّب JPG أو PNG).' : "Couldn't read this image (try JPG or PNG).");
+    }
+  } else if(isPdf){
+    if(file.size > MAX_PDF_BYTES){ alert(getLang()==='ar' ? 'حجم PDF كبير (الحد 2.5 ميجا).' : 'PDF too large (2.5MB max).'); return; }
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const head = new TextDecoder('latin1').decode(bytes.subarray(0, 1024));
+    if(!head.includes('%PDF-')){ alert(getLang()==='ar' ? 'هذا الملف ليس PDF صالحاً (قد يكون تالفاً أو بصيغة أخرى مُسمّاة .pdf).' : "This isn't a valid PDF (it may be damaged, or another format renamed to .pdf)."); return; }
+    if(/\/Encrypt\b/.test(new TextDecoder('latin1').decode(bytes.subarray(Math.max(0, bytes.length - 4096))) + head)){
+      alert(getLang()==='ar' ? 'هذا الـ PDF محمي بكلمة سر، ولا يمكن قراءته. أزل الحماية ثم أعد المحاولة.' : 'This PDF is password-protected and can\'t be read. Remove the protection and try again.'); return;
+    }
+    const dataUrl = await readAsDataURL(file);
+    pendingAttachment = { kind: 'pdf', dataUrl, data: dataUrl.split(',')[1], mimeType: 'application/pdf', name: file.name };
+    showAttachmentPreview();
+  } else if(isText){
+    try {
+      const text = await file.slice(0, 200000).text();       // the first 200 KB is far more than the AI reads
+      const sample = text.slice(0, 4000);
+      if((sample.match(/[\u0000\uFFFD]/g) || []).length > 20) throw new Error('binary');
+      pendingAttachment = { kind: 'text', text: text.slice(0, 20000), name: file.name };
+      showAttachmentPreview();
+    } catch(err){
+      alert(getLang()==='ar'
+        ? 'يبدو أن هذا الملف ثنائي (مو نص)، ما أقدر أقراه. جرّب تصديره كنص أو PDF.'
+        : "This looks like a binary file, not text, so it can't be read. Try exporting it as text or PDF.");
+    }
+  } else {
+    alert(getLang()==='ar'
+      ? 'هذه الصيغة غير مدعومة. المدعوم: صور، PDF، Word وPowerPoint وExcel، وملفات نصية وكود (.txt .csv .m .py .c .asm .ino .vhd .cir ...).'
+      : "This file type isn't supported. Supported: images, PDF, Word/PowerPoint/Excel, and text or code files (.txt .csv .m .py .c .asm .ino .vhd .cir ...).");
+  }
+}
+
+// ====================================================================================================
+// Keyboard shortcuts, drag & drop and paste — the same habits as the well-known AI chat apps
+// ====================================================================================================
+const IS_MAC = /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent || '');
+const MOD_LABEL = IS_MAC ? '⌘' : 'Ctrl';
+const msgInput = document.getElementById('msgInput');
+const isTypingTarget = t => !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
+
+let toastTimer = null;
+function toast(msg, ms = 2600){
+  const el = document.getElementById('toast'); if(!el) return;
+  el.textContent = msg; el.hidden = false; clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, ms);
+}
+
+// --- Enter sends, Shift+Enter = new line, ↑ edits your last message ---
+msgInput.addEventListener('keydown', e => {
+  if(e.isComposing || e.keyCode === 229) return;                 // an input method (Arabic/CJK keyboards, suggestions) is still composing
+  if(e.key === 'Enter' && !e.shiftKey && !e.altKey){ e.preventDefault(); window.sendMessage(); return; }   // Enter, Ctrl+Enter, ⌘+Enter
+  if(e.key === 'ArrowUp' && msgInput.value === '' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !isStreaming){
+    const rows = document.querySelectorAll('#chatInner .user-actions');
+    const edit = rows.length ? rows[rows.length - 1].querySelector('[data-action="edit"]') : null;   // only text-only messages can be edited
+    if(edit){ e.preventDefault(); edit.click(); }
+  }
+});
+
+// --- copy helpers ---
+function lastBotText(){
+  const arr = currentUser ? currentMsgs : getGuestChat();
+  const m = [...arr].reverse().find(x => x.role === 'bot' && x.text && !/^⚠️/.test(x.text));
+  return m ? stripFileBlocks(m.text) : '';
+}
+async function copyToClipboard(text){
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch(e){
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0;top:0'; document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch(_){} ta.remove(); return ok;
+  }
+}
+
+// --- the shortcuts list (also shown by "?" or Ctrl+/) ---
+const SC_GROUPS = [
+  ['scGMsg', [[['Enter'], 'scSend'], [['Shift', 'Enter'], 'scNewline'], [['↑'], 'scEditLast'], [['Esc'], 'scStop'], [['/'], 'scFocus']]],
+  ['scGChats', [[['MOD', 'Shift', 'O'], 'scNewChat'], [['MOD', 'K'], 'scSearch'], [['MOD', 'Shift', 'S'], 'scSidebar']]],
+  ['scGFiles', [[['MOD', 'U'], 'scAttach'], [['⬇'], 'scDrop'], [['MOD', 'V'], 'scPaste']]],
+  ['scGAnswers', [[['MOD', 'Shift', 'C'], 'scCopyAnswer'], [['MOD', 'Shift', ';'], 'scCopyCode']]],
+  ['scGHelp', [[['?'], 'scHelp'], [['MOD', '/'], 'scHelp']]]
+];
+function renderShortcuts(){
+  const body = document.getElementById('scBody'); body.innerHTML = '';
+  SC_GROUPS.forEach(([g, rows]) => {
+    const h = document.createElement('div'); h.className = 'sc-group'; h.textContent = tr(g); body.appendChild(h);
+    rows.forEach(([keys, label]) => {
+      const row = document.createElement('div'); row.className = 'sc-row';
+      const t = document.createElement('span'); t.textContent = tr(label);
+      const k = document.createElement('span'); k.className = 'sc-keys';
+      keys.forEach((key, i) => { if(i) { const p = document.createElement('i'); p.textContent = '+'; k.appendChild(p); } const kb = document.createElement('kbd'); kb.textContent = key === 'MOD' ? MOD_LABEL : key; k.appendChild(kb); });
+      row.append(t, k); body.appendChild(row);
+    });
+  });
+}
+const scDialog = document.getElementById('shortcutsDialog');
+function toggleShortcuts(){
+  if(scDialog.open){ scDialog.close(); return; }
+  renderShortcuts(); applyLang();
+  if(typeof scDialog.showModal === 'function') scDialog.showModal(); else scDialog.setAttribute('open', '');
+}
+document.getElementById('scBtn').addEventListener('click', toggleShortcuts);
+document.getElementById('scClose').addEventListener('click', () => scDialog.close());
+scDialog.addEventListener('click', e => { if(e.target === scDialog) scDialog.close(); });   // click on the dimmed area closes it
+
+// --- global shortcuts ---
+function focusSearch(){
+  if(window.innerWidth <= 820) setSidebarOpen(true); else document.querySelector('.chat-app').classList.remove('sidebar-collapsed');
+  const s = document.querySelector('.sidebar .search');
+  if(s && s.offsetParent !== null){ s.focus(); s.select(); }
+}
+document.addEventListener('keydown', async e => {
+  if(e.isComposing || e.keyCode === 229) return;
+  const mod = IS_MAC ? e.metaKey : e.ctrlKey;
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+
+  if(k === 'Escape'){
+    if(scDialog.open) return;                                    // the dialog closes itself
+    const dragging = !document.getElementById('dropOverlay').hidden;
+    if(dragging){ document.getElementById('dropOverlay').hidden = true; return; }
+    if(openMenuEl || openExportEl){ closeChatMenu(); closeExportMenu(); return; }
+    if(isStreaming) window.stopGeneration();
+    return;
+  }
+  if(mod && !e.altKey && k === '/'){ e.preventDefault(); toggleShortcuts(); return; }
+  if(scDialog.open) return;                                      // while the list is open nothing else fires
+  if(mod && !e.altKey){
+    if(!e.shiftKey && k === 'k'){ e.preventDefault(); focusSearch(); return; }
+    if(e.shiftKey && k === 'o'){ e.preventDefault(); window.newChat(); return; }
+    if(e.shiftKey && k === 's'){ e.preventDefault(); document.getElementById('sidebarToggle').click(); return; }
+    if(!e.shiftKey && k === 'u'){ e.preventDefault(); if(document.getElementById('fileBtn').disabled) toast(tr('guestNoFiles')); else document.getElementById('fileInput').click(); return; }
+    if(e.shiftKey && k === 'c'){
+      const t = lastBotText(); e.preventDefault();
+      if(!t) { toast(tr('nothingToCopy')); return; }
+      if(await copyToClipboard(t)) toast(tr('copiedAnswer')); return;
+    }
+    if(e.shiftKey && e.code === 'Semicolon'){
+      e.preventDefault(); const codes = document.querySelectorAll('#chatInner .bubble.bot pre code');
+      if(!codes.length){ toast(tr('nothingToCopy')); return; }
+      if(await copyToClipboard(codes[codes.length - 1].textContent)) toast(tr('copiedCode')); return;
+    }
+    return;
+  }
+  if(mod || e.altKey || isTypingTarget(e.target)) return;        // the single-key shortcuts below only fire when you are not typing
+  if(k === '/'){ e.preventDefault(); msgInput.focus(); return; }
+  if(k === '?'){ e.preventDefault(); toggleShortcuts(); return; }
+});
+
+// --- edit box: Enter saves, Esc cancels (handled where the editor is created) ---
+
+// --- drag & drop: drop a file anywhere on the page ---
+const dropOverlay = document.getElementById('dropOverlay');
+const dragHasFiles = e => !!(e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') !== -1);
+let dragDepth = 0, dragTimer = null;
+const hideDrop = () => { dragDepth = 0; clearTimeout(dragTimer); dropOverlay.hidden = true; };
+document.addEventListener('dragenter', e => { if(!dragHasFiles(e)) return; e.preventDefault(); dragDepth++; dropOverlay.hidden = false; });
+document.addEventListener('dragover', e => {
+  if(!dragHasFiles(e)) return;
+  e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; dropOverlay.hidden = false;
+  clearTimeout(dragTimer); dragTimer = setTimeout(hideDrop, 700);   // the drag was cancelled (Esc / left the window): no more dragover events
+});
+document.addEventListener('dragleave', e => { if(!dragHasFiles(e)) return; dragDepth = Math.max(0, dragDepth - 1); if(!dragDepth) hideDrop(); });
+document.addEventListener('dragend', hideDrop);
+document.addEventListener('drop', async e => {
+  if(!dragHasFiles(e)) return;
+  e.preventDefault(); hideDrop();                                // never let the browser open the file instead
+  const files = Array.prototype.slice.call(e.dataTransfer.files || []);
+  if(!files.length) return;
+  if(document.getElementById('fileBtn').disabled){ toast(tr('guestNoFiles')); return; }
+  if(files.length > 1) toast(tr('oneFileOnly') + files[0].name, 3600);
+  await attachFile(files[0]);
+  msgInput.focus();
+});
+
+// --- paste: Ctrl/⌘+V of a screenshot or a copied file attaches it (text is left alone) ---
+document.addEventListener('paste', async e => {
+  const t = e.target;
+  if(isTypingTarget(t) && t !== msgInput) return;                // renaming a chat, searching…: not ours
+  const cd = e.clipboardData; if(!cd) return;
+  const files = Array.prototype.slice.call(cd.files || []);
+  if(!files.length) return;
+  if((cd.getData('text/plain') || '').trim()) return;            // text AND a picture (copied from Word/Excel…): paste the text as usual
+  e.preventDefault();
+  if(document.getElementById('fileBtn').disabled){ toast(tr('guestNoFiles')); return; }
+  let f = files[0];
+  if(f.type.indexOf('image/') === 0 && /^image\.[a-z]+$/i.test(f.name)) f = new File([f], 'screenshot-' + Date.now() + '.' + (f.type.split('/')[1] || 'png').replace('jpeg', 'jpg'), { type: f.type });
+  if(files.length > 1) toast(tr('oneFileOnly') + f.name, 3600);
+  await attachFile(f);
+  msgInput.focus();
+});
+
+document.getElementById('removeImage').addEventListener('click', ()=>{
+  pendingAttachment = null;
+  document.getElementById('imagePreview').classList.add('hidden');
+});
+
+// Streams the reply token-by-token from /api/chat (Server-Sent Events / chunked response).
+// The API route (api/chat.js) is responsible for picking a provider (Groq/Gemini),
+// rotating keys, and forwarding the stream — this file just renders it.
+// Cleans the raw first message into something title-shaped: strips markdown/
+// newlines, trims to ~40 chars at a word boundary instead of mid-word.
+function makeChatTitle(text){
+  if(!text) return '';
+  let t = text.replace(/[#*`_>\n\r]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if(t.length <= 40) return t;
+  const cut = t.slice(0, 40);
+  const lastSpace = cut.lastIndexOf(' ');
+  return (lastSpace > 15 ? cut.slice(0, lastSpace) : cut) + '…';
+}
+
+const MAX_MESSAGE_CHARS = 12000;
+const FIRST_BYTE_TIMEOUT_MS = 60000;        // plain questions: no reply started after this long -> stop waiting and say so
+const FIRST_BYTE_TIMEOUT_FILE_MS = 150000;  // questions with an image/PDF/file: the model reads the whole file first, so it needs longer
+const WAIT_HINT_MS = 8000;                  // after this long without a word, tell the student the AI is still working
+// Which build of the site this is (set in assets/lang.js). If it differs from the server's, files are out of sync.
+const CLIENT_VERSION = typeof APP_VERSION === 'string' ? APP_VERSION : 'unknown';
+console.info('ElectroRed AI web', CLIENT_VERSION);
+const MAX_REQUEST_BYTES = 4300000; // Vercel rejects request bodies over ~4.5 MB
+
+function userError(message, status){ const e = new Error(message); e.userMessage = message; e.status = status; return e; }
+function formatWait(sec, ar){
+  if(sec >= 7200) return Math.ceil(sec / 3600) + (ar ? ' ساعة' : ' h');
+  if(sec >= 120)  return Math.ceil(sec / 60) + (ar ? ' دقيقة' : ' min');
+  return sec + (ar ? ' ثانية' : ' s');
+}
+function httpError(status, retryAfter, code){
+  const ar = getLang() === 'ar';
+  if(status === 400 && code === 'bad_attachment') return userError(ar ? 'تعذّرت قراءة هذا الملف: يبدو تالفاً أو ليس بالصيغة التي يدّعيها. جرّب ملفاً آخر.' : "That file couldn't be read: it looks damaged or isn't the format it claims to be. Try another file.", status);
+  if(status === 413) return userError(ar ? 'الملف أو الرسالة كبيرة جداً للإرسال. جرّب أصغر.' : 'The file or message is too large to send. Try a smaller one.', status);
+  if(status === 504 || status === 408) return userError(ar ? 'انتهت مهلة الخادم. جرّب مرة ثانية أو بملف أصغر.' : 'The server timed out. Try again, or with a smaller file.', status);
+  if(status === 401) return userError(ar ? 'انتهت جلستك. سجّل الدخول من جديد.' : 'Your session expired. Please sign in again.', status);
+  if(status === 403) return userError(ar ? 'هذه الميزة (الملفات) متاحة بعد تسجيل الدخول.' : 'This feature (files) needs you to sign in.', status);
+  if(status === 429) return userError(ar ? 'طلبات كثيرة بسرعة. انتظر ' + formatWait(retryAfter || 30, true) + ' وجرّب.' : 'Too many requests too fast. Wait ' + formatWait(retryAfter || 30, false) + ' and try again.', status);
+  if(status === 503) return userError(ar ? 'الخدمة غير متاحة مؤقتاً. جرّب بعد قليل.' : 'The service is temporarily unavailable. Try again shortly.', status);
+  return userError((ar ? 'خطأ من الخادم (' : 'Server error (') + status + ').', status);
+}
+// A guest shouldn't lose one of their 15 questions to a failed answer.
+function rollbackGuestTurn(){
+  const g = getGuestChat();
+  if(g.length && g[g.length - 1].role === 'user') g.pop();
+  saveGuestChat(g);
+  localStorage.setItem('guestTotal', String(Math.max(0, guestQuestionCount() - 1)));
+  applyGuestUI();
+}
+
+// One AI turn, shared by "send", "regenerate" and "edit":
+//   showUser  — add + save the student's message first (send, edit); false for regenerate.
+//   oldBot    — {els, id}: the reply being replaced (regenerate). Hidden now, removed only once the new one is safe.
+//   onAccepted — runs once the request is known to be sendable (clear the input, etc.).
+async function runTurn({ text, attachment, history, showUser, oldBot = null, onAccepted = null }){
+  if(isStreaming) return false;
+  const ar = getLang() === 'ar';
+
+  // Build the request FIRST: (1) the history it carries must not include this very message,
+  // (2) an oversized request can be refused without losing what the student typed or attached.
+  const payload = JSON.stringify({
+    message: text, lang: getLang(),
+    attachment: attachment ? { kind: attachment.kind, data: attachment.data, mimeType: attachment.mimeType, text: attachment.text, name: attachment.name, images: attachment.images } : undefined,
+    history
+  });
+  if(new Blob([payload]).size > MAX_REQUEST_BYTES){
+    alert(ar ? 'الطلب كبير جداً (الحد حوالي 4 ميجا). جرّب ملفاً أصغر أو صوراً أقل.' : 'The request is too large (about 4 MB max). Try a smaller file or fewer images.');
+    return false;
+  }
+  if(onAccepted) onAccepted();
+
+  document.querySelectorAll('.regen-btn').forEach(b => b.remove()); // only the newest reply can be regenerated
+  const bubbleAttachment = attachment ? { kind: attachment.kind, dataUrl: attachment.dataUrl, name: attachment.name } : null;
+  const userEl = showUser ? addBubble('user', text, true, bubbleAttachment) : null;
+  trackEvent(showUser ? 'message_sent' : 'regenerate_clicked');
+  if(oldBot) oldBot.els.forEach(el => { el.style.display = 'none'; });
+
+  isStreaming = true; stopRequested = false;
+  setGenerating(true);
+  let botBubble = null, stopped = false, savedUser = !showUser, savedBot = false, newBotId = null, ok = false, guestIdx, stallTimer = null, hintTimer = null, gotFirst = false;
+  try {
+    // 1) Save the student's message. A storage problem must never block the answer.
+    if(currentUser){
+      if(showUser){
+        try {
+          if(!currentChatId){
+            currentChatId = await createChat(currentUser.uid, makeChatTitle(text) || (attachment ? attachment.name : ''));
+            openChat(currentChatId, true);
+          }
+          await addMessage(currentChatId, 'user', text, bubbleAttachment, attachment ? memoryTextFor(text, attachment) : null);
+          savedUser = true;
+        } catch(err){ console.error('Saving the message failed:', err); }
+      }
+    } else {
+      const g = getGuestChat();
+      if(showUser){ g.push({ role:'user', text }); saveGuestChat(g); guestIdx = g.length - 1; }
+      incGuestTotal();
+      applyGuestUI(); // update the countdown immediately, not just at the limit
+    }
+
+    // 2) Ask the AI and stream the reply into a new bubble.
+    botBubble = addBubble('bot', '');
+    botBubble.innerHTML = '<span class="cursor-blink"></span>';
+    // Signed-in students prove who they are with their Firebase ID token; guests send none.
+    const ctrl = new AbortController();
+    activeCtrl = ctrl; if(stopRequested) ctrl.abort();   // Stop pressed while the message was still being saved
+    stallTimer = setTimeout(() => ctrl.abort(), attachment ? FIRST_BYTE_TIMEOUT_FILE_MS : FIRST_BYTE_TIMEOUT_MS); // cleared when the first part of the reply arrives
+    hintTimer = setTimeout(() => {   // a long wait is normal for files: say so instead of looking frozen
+      if(gotFirst || !botBubble) return;
+      botBubble.innerHTML = '<span class="cursor-blink"></span> <span class="wait-hint"></span>';
+      botBubble.querySelector('.wait-hint').textContent = attachment
+        ? L('جاري تحليل ملفك… قد يستغرق هذا أكثر من دقيقة أحياناً.', 'Analyzing your file… this can take a minute or more.')
+        : L('ما زال المساعد يفكّر…', 'Still thinking…');
+    }, WAIT_HINT_MS);
+    const callApi = token => fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+      body: payload,
+      signal: ctrl.signal
+    });
+    let res = await callApi(currentUser ? await getIdToken() : null);
+    if(res.status === 401 && currentUser) res = await callApi(await getIdToken(true)); // token may have just expired: retry once with a fresh one
+    if(!res.ok){
+      let errCode = ''; try { errCode = ((await res.clone().json()) || {}).error || ''; } catch(_){}
+      const err = httpError(res.status, parseInt(res.headers.get('retry-after'), 10) || 0, errCode);
+      const serverVersion = res.headers.get('x-app-version');
+      if(serverVersion && serverVersion !== CLIENT_VERSION){ // a mixed deployment is the usual reason the same page "worked yesterday"
+        err.userMessage += ' ' + L('(نسخة الموقع ' + CLIENT_VERSION + ' لا تطابق الخادم ' + serverVersion + ': ارفع كل الملفات)', '(site version ' + CLIENT_VERSION + ' differs from the server ' + serverVersion + ': upload all the files)');
+      }
+      throw err;
+    }
+    if(!res.body) throw userError(ar ? 'لم يصل رد من الخادم.' : 'No response came back from the server.');
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    const expectEnd = res.headers.get('x-er-end') === '1';   // newer servers end every finished answer with an invisible mark
+    let full = '';
+    while(true){
+      let chunk;
+      try { chunk = await reader.read(); }
+      catch(readErr){ if(stopRequested){ stopped = true; break; } throw readErr; }   // Stop pressed mid-stream
+      const { done, value } = chunk;
+      clearTimeout(stallTimer); clearTimeout(hintTimer); gotFirst = true;
+      if(done) break;
+      full += decoder.decode(value, { stream: true });
+      renderBotContent(botBubble, full);
+      document.getElementById('chatScroll').scrollTop = 999999;
+    }
+    if(stopRequested === 'discard' || (stopped && !full.trim())) throw Object.assign(new Error('stopped'), { stopped: true });
+    const END_MARK = '\u2060\u2063\u2060', sawEnd = full.includes(END_MARK);
+    full = full.split(END_MARK).join('');
+    if(!full.trim()) throw userError(ar ? 'لم يصل رد من النموذج. حاول مرة ثانية.' : 'The model returned an empty reply. Please try again.');
+
+    // The server reports "every provider failed" as plain text: show it, but don't save or remember it as an answer.
+    if(full.startsWith('⚠️\u2063') || full.startsWith('⚠️ All providers are currently unavailable')){   // a failure notice written by the server
+      if(!currentUser) rollbackGuestTurn();
+      trackEvent('ai_response_error', { error: 'all_providers_unavailable' });
+      return false;
+    }
+
+    // The connection ended without the server's end mark: the answer was cut (network drop or a platform time limit). Say so.
+    if(expectEnd && !sawEnd && !stopped){
+      full += ar ? '\n\n⚠️ انقطعت الإجابة قبل اكتمالها (انقطاع في الاتصال أو انتهاء مهلة الخادم). اكتب «أكمل» لتحصل على البقية.' : '\n\n⚠️ The answer was cut off before it finished (a lost connection or a server time limit). Write "continue" to get the rest.';
+      renderBotContent(botBubble, full);
+      trackEvent('ai_response_error', { error: 'cut_off_no_end_mark' });
+    }
+
+    // 3) Save the reply.
+    if(currentUser){
+      if(currentChatId){
+        try { newBotId = await addMessage(currentChatId, 'bot', full, null, null, stopped); savedBot = true; }
+        catch(err){ console.error('Saving the reply failed:', err); }
+      }
+    } else {
+      const g = getGuestChat();
+      if(oldBot && g.length && g[g.length - 1].role === 'bot') g.pop(); // regenerate: swap the old reply
+      g.push(stopped ? { role:'bot', text: full, stopped: true } : { role:'bot', text: full }); saveGuestChat(g);
+    }
+    // Regenerate: the new reply is safe now, so the old one can go.
+    if(oldBot){
+      if(currentUser && savedBot && oldBot.id){
+        try { await deleteMessages(currentChatId, [oldBot.id]); }
+        catch(err){ console.error('Removing the old reply failed:', err); }
+      }
+      oldBot.els.forEach(el => el.remove());
+    }
+    if(stopped) addStoppedNote(botBubble);
+    addMessageActions(botBubble, full, { id: newBotId, isLast: true });
+    if(userEl && !currentUser) addUserActions(userEl, text, { guestIndex: guestIdx, canEdit: !attachment });
+    // Saved chats rebuild their memory from Firestore (see rebuildHistory); otherwise remember it here.
+    if(!(currentUser && savedUser && savedBot)){
+      historyForApi = capHistory([...history, { role: 'user', text: memoryTextFor(text, attachment) }, { role: 'bot', text: full }]);
+    }
+    lastTurn = { text, attachment, chatId: currentChatId };
+    trackEvent(stopped ? 'generation_stopped' : 'ai_response_success');
+    ok = true;
+  } catch(e){
+    if(e.stopped || (stopRequested && e.name === 'AbortError')){
+      // The student stopped it before any text arrived (or left the chat): no error, no leftovers.
+      if(botBubble) botBubble.remove();
+      if(!currentUser) rollbackGuestTurn();
+      trackEvent('generation_stopped');
+      return false;
+    }
+    console.error('AI turn failed:', e);
+    const msg = e.userMessage || (e.name === 'AbortError'
+      ? L('تأخر الرد كثيراً. حاول مرة ثانية.', 'The reply took too long. Please try again.')
+      : (ar ? 'تعذر الاتصال بالمساعد.' : "Couldn't reach the assistant."));
+    if(botBubble){ botBubble.textContent = '⚠️ ' + msg; botBubble.classList.add('error'); } else addBubble('bot', '⚠️ ' + msg).classList.add('error');
+    if(!currentUser) rollbackGuestTurn();
+    trackEvent('ai_response_error', { error: String(e.message || e).slice(0, 100) });
+  } finally {
+    clearTimeout(stallTimer); clearTimeout(hintTimer);
+    activeCtrl = null; stopRequested = false;
+    if(oldBot && !ok) oldBot.els.forEach(el => { el.style.display = ''; }); // a failed regeneration restores the old reply
+    isStreaming = false;
+    setGenerating(false);   // ALWAYS runs: success, error, timeout, stop, new chat — the logo can never stay stuck
+    // Draw whatever Firestore delivered mid-reply, but only if the reply was saved (otherwise it would vanish).
+    if(skippedSnapshot && savedBot) renderMessages(skippedSnapshot);
+    skippedSnapshot = null;
+  }
+  return ok;
+}
+
+window.sendMessage = async function(){
+  if(isStreaming) return;
+  const input = document.getElementById('msgInput');
+  const text = input.value.trim().replace(/^\/simuler\b\s*/i, 'Simuler / simulate: ');
+  const attachment = pendingAttachment; // snapshot — cleared once the request is accepted
+  if((!text && !attachment) || input.disabled) return;
+  if(!currentUser && guestQuestionCount() >= GUEST_LIMIT) return;
+  if(text.length > MAX_MESSAGE_CHARS){
+    const ar = getLang() === 'ar';
+    alert(ar ? 'الرسالة طويلة جداً (الحد ' + MAX_MESSAGE_CHARS + ' حرف). اختصرها أو ارفعها كملف.' : 'The message is too long (limit ' + MAX_MESSAGE_CHARS + ' characters). Shorten it or attach it as a file.');
+    return;
+  }
+  await runTurn({
+    text, attachment, history: historyForApi, showUser: true,
+    onAccepted: () => {
+      input.value = ''; autoGrow(input);
+      pendingAttachment = null;
+      document.getElementById('imagePreview').classList.add('hidden');
+    }
+  });
+};
+</script>
+</body>
+</html>
